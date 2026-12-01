@@ -123,15 +123,12 @@ export default function ProtectionSystem({ onSelectCover, onViewDetails }) {
                       <span className="text-xs text-stone-500 font-medium block">Starting from</span>
                       <div className="flex items-baseline gap-2">
                         <span className="text-xl font-black text-stone-950">
-                          ₹{cover.basePrice}
-                        </span>
-                        <span className="text-xs text-stone-400 line-through">
-                          ₹{cover.originalPrice}
+                          ₹{cover.basePrice.toLocaleString('en-IN')}
                         </span>
                       </div>
                     </div>
                     <span className="text-[10px] font-bold text-orange-700 bg-orange-100 px-2 py-0.5 rounded">
-                      Save {cover.discountPercent}%
+                      H-0 to H-7XL
                     </span>
                   </div>
 

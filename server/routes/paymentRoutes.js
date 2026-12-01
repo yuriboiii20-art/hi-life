@@ -3,10 +3,7 @@ import { PaymentController } from '../controllers/PaymentController.js';
 
 const router = Router();
 
+// Only expose safe public payment config; demo OTP & demo simulation routes are disabled
 router.get('/config', PaymentController.getPaymentConfig);
-router.post('/otp/send', PaymentController.sendOtp);
-router.post('/otp/verify', PaymentController.verifyOtp);
-router.post('/initiate', PaymentController.initiatePayment);
-router.post('/demo/process', PaymentController.processDemoPayment);
 
 export default router;

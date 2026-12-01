@@ -9,8 +9,6 @@ import About from './pages/About';
 import Products from './pages/Products';
 import ProductDetail from './pages/ProductDetail';
 import ShopByModel from './pages/ShopByModel';
-import NexusFabric from './pages/NexusFabric';
-import PlasmaFabric from './pages/PlasmaFabric';
 import WhoItIsFor from './pages/WhoItIsFor';
 import FAQ from './pages/FAQ';
 import Gallery from './pages/Gallery';

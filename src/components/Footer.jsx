@@ -85,13 +85,13 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link to="/pages/nexus" className="hover:text-orange-600 transition-colors">
-                  Nexus Series (Triple Layer Fabric)
+                <Link to="/products" className="hover:text-orange-600 transition-colors">
+                  All Car Covers &amp; Size Chart
                 </Link>
               </li>
               <li>
-                <Link to="/pages/plasma" className="hover:text-orange-600 transition-colors">
-                  Plasma Series (Waterproof Armor)
+                <Link to="/shop-by-model" className="hover:text-orange-600 transition-colors">
+                  Shop by Vehicle Model
                 </Link>
               </li>
               <li>

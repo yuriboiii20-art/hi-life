@@ -16,7 +16,7 @@ export default function CartDrawer() {
 
   const [checkoutModalOpen, setCheckoutModalOpen] = useState(false);
 
-  if (!isCartOpen) return null;
+  if (!isCartOpen && !checkoutModalOpen) return null;
 
   const handleOpenCheckout = () => {
     if (cart.length === 0) return;
@@ -26,6 +26,7 @@ export default function CartDrawer() {
 
   return (
     <>
+      {isCartOpen && (
       <div 
         className="fixed inset-0 z-50 bg-stone-950/70 backdrop-blur-xs transition-opacity flex justify-end"
         onClick={() => setIsCartOpen(false)}
@@ -106,6 +107,7 @@ export default function CartDrawer() {
 
                       <p className="text-[11px] text-stone-600 font-medium truncate mt-0.5">
                         {item.coverType?.name || item.name}
+                        {item.size ? ` • Size ${item.size}` : ''}
                       </p>
 
                       <div className="flex items-center justify-between mt-2">
@@ -164,22 +166,38 @@ export default function CartDrawer() {
                 </div>
               </div>
 
+              {/* Shop Payment QR Code Preview */}
+              <div className="p-3 rounded-2xl bg-orange-50/60 border border-orange-200 flex items-center gap-3">
+                <img
+                  src="/payment-qr.jpeg"
+                  alt="Shop Payment QR Code"
+                  className="w-16 h-16 rounded-xl object-contain bg-white border border-stone-200 p-0.5 shrink-0"
+                />
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-stone-950">Scan Shop QR to Pay ₹{subtotal}</p>
+                  <p className="text-[11px] text-stone-600 leading-snug mt-0.5">
+                    Pay directly via UPI QR or use the WhatsApp Order Form on the next step.
+                  </p>
+                </div>
+              </div>
+
               <div className="flex items-center gap-1.5 text-[10px] text-stone-500 font-medium justify-center pt-1">
                 <ShieldCheck className="w-3.5 h-3.5 text-orange-600" />
-                <span>Simulated demo payment gateway • 100% Secure</span>
+                <span>Shop QR Payment &amp; Direct WhatsApp Order (9739117701)</span>
               </div>
 
               <button
                 onClick={handleOpenCheckout}
                 className="w-full py-3 px-4 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-bold text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-orange-600/30 transition-all cursor-pointer active:scale-[0.99]"
               >
-                <span>Proceed to Checkout</span>
+                <span>Pay via QR / Order on WhatsApp</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>
           )}
         </div>
       </div>
+      )}
 
       {/* Checkout Modal when triggered from Cart */}
       {checkoutModalOpen && (

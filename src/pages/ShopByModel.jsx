@@ -86,9 +86,9 @@ export default function ShopByModel() {
         return false;
       }
       // Price filter
-      if (priceFilter === 'under-5000' && model.price >= 5000) return false;
-      if (priceFilter === '5000-6000' && (model.price < 5000 || model.price > 6000)) return false;
-      if (priceFilter === 'above-6000' && model.price <= 6000) return false;
+      if (priceFilter === 'under-1800' && model.price >= 1800) return false;
+      if (priceFilter === '1800-2200' && (model.price < 1800 || model.price > 2200)) return false;
+      if (priceFilter === 'above-2200' && model.price <= 2200) return false;
 
       return true;
     }).sort((a, b) => {
@@ -166,9 +166,9 @@ export default function ShopByModel() {
                   size="compact"
                   options={[
                     { value: 'all', label: 'Price: All' },
-                    { value: 'under-5000', label: 'Under ₹5,000' },
-                    { value: '5000-6000', label: '₹5,000 - ₹6,000' },
-                    { value: 'above-6000', label: 'Above ₹6,000' }
+                    { value: 'under-1800', label: 'Under ₹1,800' },
+                    { value: '1800-2200', label: '₹1,800 - ₹2,200' },
+                    { value: 'above-2200', label: 'Above ₹2,200' }
                   ]}
                   title="Filter by Price"
                 />
@@ -301,12 +301,14 @@ export default function ShopByModel() {
                         loading="lazy"
                       />
 
-                      {/* Sale Badge */}
-                      <div className="absolute top-2.5 right-2.5">
-                        <span className="px-2 py-0.5 rounded-full bg-orange-600 text-white text-[10px] font-bold uppercase tracking-wider shadow-sm">
-                          Sale
-                        </span>
-                      </div>
+                      {/* Size Badge */}
+                      {model.size && (
+                        <div className="absolute top-2.5 right-2.5">
+                          <span className="px-2 py-0.5 rounded-full bg-stone-950/90 text-white text-[10px] font-bold uppercase tracking-wider shadow-sm">
+                            {model.size}
+                          </span>
+                        </div>
+                      )}
                     </div>
 
                     {/* Cover Product Title & Pricing */}
@@ -315,13 +317,15 @@ export default function ShopByModel() {
                         {fabricName} for {currentBrand.name} {model.name}
                       </h3>
 
-                      <div className="flex items-baseline gap-2 pt-0.5">
+                      <div className="flex items-baseline justify-between gap-2 pt-0.5">
                         <span className="font-editorial text-sm sm:text-base font-bold text-stone-950">
-                          Rs. {model.price.toLocaleString('en-IN')}.00
+                          ₹{model.price.toLocaleString('en-IN')}
                         </span>
-                        <span className="text-[11px] text-stone-400 line-through">
-                          Rs. {model.originalPrice.toLocaleString('en-IN')}.00
-                        </span>
+                        {model.size && (
+                          <span className="text-[11px] font-semibold text-orange-700">
+                            Size {model.size}
+                          </span>
+                        )}
                       </div>
                     </div>
                   </Link>

@@ -1,9 +1,9 @@
 import React from 'react';
-import DemoPaymentModal from './DemoPaymentModal';
+import ShopCheckoutModal from './ShopCheckoutModal';
 
 export default function QuickOrderModal({ result, cartItems, onClose }) {
   return (
-    <DemoPaymentModal
+    <ShopCheckoutModal
       initialProductResult={result}
       cartItems={cartItems}
       onClose={onClose}

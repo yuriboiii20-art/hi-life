@@ -33,6 +33,7 @@ export default function ProductDetail() {
   const [deliveryChecked, setDeliveryChecked] = useState(false);
   const [deliverySpeed, setDeliverySpeed] = useState('standard');
   const [checkoutModalOpen, setCheckoutModalOpen] = useState(false);
+  const [justAdded, setJustAdded] = useState(false);
 
   useEffect(() => {
     setActiveImage(product.gallery[0] || product.image);
@@ -57,6 +58,7 @@ export default function ProductDetail() {
       name: product.name,
       brand: product.brand,
       model: product.model,
+      size: product.size,
       year: '2023-2026',
       calculatedPrice: product.price,
       basePrice: product.price,
@@ -67,6 +69,8 @@ export default function ProductDetail() {
         badge: selectedGrade
       }
     });
+    setJustAdded(true);
+    setTimeout(() => setJustAdded(false), 1500);
   };
 
   const handleBuyNow = () => {
@@ -133,7 +137,12 @@ export default function ProductDetail() {
           <div className="lg:col-span-5 space-y-6">
             
             {/* Badges */}
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {product.size && (
+                <span className="px-3 py-1 rounded-full bg-stone-950 text-white text-[11px] font-bold uppercase tracking-wider">
+                  Size: {product.size}
+                </span>
+              )}
               <span className="px-3 py-1 rounded-full bg-orange-50 text-orange-700 text-[11px] font-bold uppercase tracking-wider border border-orange-200">
                 20+ Years Trusted Quality
               </span>
@@ -163,14 +172,16 @@ export default function ProductDetail() {
             <div className="pt-2 border-t border-orange-100 space-y-1">
               <div className="flex items-baseline gap-3">
                 <span className="font-editorial text-3xl sm:text-4xl font-bold text-stone-950">
-                  Rs. {product.price.toLocaleString('en-IN')}.00
+                  ₹{product.price.toLocaleString('en-IN')}
                 </span>
-                <span className="text-sm sm:text-base text-stone-400 line-through">
-                  Rs. {product.originalPrice.toLocaleString('en-IN')}.00
-                </span>
+                {product.size && (
+                  <span className="text-xs font-bold text-orange-700 bg-orange-50 border border-orange-200 px-2.5 py-0.5 rounded-full">
+                    Official Size {product.size}
+                  </span>
+                )}
               </div>
-              <p className="text-xs text-orange-700 font-semibold">
-                10% off is applied automatically at checkout when you pay online.
+              <p className="text-xs text-stone-600 font-medium">
+                Pay via Shop QR Code or Order Directly on WhatsApp (+91 97391 17701).
               </p>
             </div>
 
@@ -301,10 +312,23 @@ export default function ProductDetail() {
                 <button
                   type="button"
                   onClick={handleAddToCart}
-                  className="flex-1 h-[46px] px-6 rounded-xl border-2 border-orange-600 hover:bg-orange-50 text-orange-600 text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer"
+                  className={`flex-1 h-[46px] px-6 rounded-xl border-2 text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer ${
+                    justAdded
+                      ? 'bg-emerald-600 border-emerald-600 text-white scale-[0.98]'
+                      : 'border-orange-600 hover:bg-orange-50 text-orange-600'
+                  }`}
                 >
-                  <ShoppingBag className="w-4 h-4 text-orange-600" />
-                  <span>Add to cart</span>
+                  {justAdded ? (
+                    <>
+                      <Check className="w-4 h-4" />
+                      <span>Added to cart!</span>
+                    </>
+                  ) : (
+                    <>
+                      <ShoppingBag className="w-4 h-4 text-orange-600" />
+                      <span>Add to cart</span>
+                    </>
+                  )}
                 </button>
               </div>
 
@@ -403,6 +427,7 @@ export default function ProductDetail() {
           result={{
             brand: product.brand,
             model: product.model,
+            size: product.size,
             calculatedPrice: product.price,
             coverType: {
               name: product.name,
