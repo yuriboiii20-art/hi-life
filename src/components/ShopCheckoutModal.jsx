@@ -286,8 +286,40 @@ export default function ShopCheckoutModal({
         return;
       }
     } catch {
-      // Backend unavailable (e.g. static preview): continue with local reference
-      finalOrderId = `HL-WA-${Date.now().toString().slice(-6)}`;
+      // Backend unavailable (e.g. static Vercel hosting): generate unique reference
+      const rand = Math.random().toString(16).slice(2, 6).toUpperCase();
+      finalOrderId = `HL-WA-${Date.now().toString().slice(-6)}-${rand}`;
+    }
+
+    // Log order to Google Sheets (works on both static Vercel & local)
+    if (BUSINESS_CONFIG.googleSheetsWebhookUrl) {
+      const itemsSummary = finalItems
+        .map(
+          (i) =>
+            `${i.quantity}x ${i.brand ? `${i.brand} ${i.model}` : i.name}${i.size ? ` [${i.size}]` : ''} (₹${(i.lineTotal || i.unitPrice * i.quantity).toLocaleString('en-IN')})`
+        )
+        .join(', ');
+
+      fetch(BUSINESS_CONFIG.googleSheetsWebhookUrl, {
+        method: 'POST',
+        mode: 'no-cors',
+        keepalive: true,
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          orderId: finalOrderId,
+          idempotencyKey,
+          checkoutMode: mode,
+          customerName: name,
+          phone: cleanPhone,
+          city,
+          address,
+          pincode,
+          itemsSummary,
+          totalAmount: finalTotal,
+          upiRef: formData.upiRef.trim(),
+          notes: formData.notes.trim()
+        })
+      }).catch(() => {});
     }
 
     const { text, url } = buildWhatsAppPayload(mode, finalOrderId, finalItems, finalTotal);

@@ -50,6 +50,11 @@ export const BUSINESS_CONFIG = {
   shippingPolicy: "Dispatched within 24–48 hours across India. 3–5 days standard express delivery.",
   returnPolicy: "7-day seamless replacement guarantee for fitting issues.",
 
+  // Google Sheets Order Tracking Webhook
+  googleSheetsWebhookUrl:
+    import.meta.env.VITE_GOOGLE_SHEETS_WEBHOOK_URL ||
+    "https://script.google.com/macros/s/AKfycbxxSm4OAuNg5gCb8DzZu2J85zhTqIXyFmt1JlP3rm4-ubbuZLU5PvVM71AKgGzZq2hT/exec",
+
   // Currency & formatting helper
   currency: "₹",
   formatPrice: (amount) => {
