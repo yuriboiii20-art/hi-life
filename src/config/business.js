@@ -11,10 +11,10 @@ export const BUSINESS_CONFIG = {
   yearsExperience: "20+",
   
   // Contact details
-  phone: "+91 98765 43210",
-  displayPhone: "+91 98765 43210",
-  email: "support@hanumantarpaulins.com",
-  salesEmail: "orders@hanumantarpaulins.com",
+  phone: "+919739117701",
+  displayPhone: "+91 97391 17701",
+  email: "hanumantarpaulins@gmail.com",
+  salesEmail: "hanumantarpaulins@gmail.com",
   
   // Official Business Address
   address: {
@@ -29,11 +29,11 @@ export const BUSINESS_CONFIG = {
 
   // WhatsApp configuration for one-click enquiry
   whatsapp: {
-    number: "919876543210",
+    number: "919739117701",
     defaultMessage: "Hello Hanuman Tarpaulins! 👋 I am interested in custom vehicle covers / tarpaulin products.",
     getEnquiryUrl: (carBrand, carModel, year, coverType, price) => {
       const text = `Hello Hanuman Tarpaulins! 👋%0A%0AI would like to enquire about a custom vehicle cover:%0A🚗 *Brand:* ${encodeURIComponent(carBrand || 'Not Specified')}%0A🚘 *Model:* ${encodeURIComponent(carModel || 'Not Specified')}%0A📅 *Year:* ${encodeURIComponent(year || 'Not Specified')}%0A🛡️ *Cover Type:* ${encodeURIComponent(coverType || 'Not Specified')}${price ? `%0A💰 *Price:* ₹${price}` : ''}%0A%0APlease share availability, fitting at JC Road, and delivery options.`;
-      return `https://wa.me/919876543210?text=${text}`;
+      return `https://wa.me/919739117701?text=${text}`;
     }
   },
 

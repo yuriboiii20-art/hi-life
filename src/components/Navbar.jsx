@@ -20,7 +20,7 @@ import { BUSINESS_CONFIG } from '../config/business';
 import { useCart } from '../context/CartContext';
 
 export default function Navbar() {
-  const { totalItemsCount, setIsCartOpen } = useCart();
+  const { totalItemsCount, setIsCartOpen, recentlyAddedItem } = useCart();
   const [menuDrawerOpen, setMenuDrawerOpen] = useState(false);
   const [coversSubmenuOpen, setCoversSubmenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -260,11 +260,24 @@ export default function Navbar() {
               <button
                 type="button"
                 onClick={() => setIsCartOpen(true)}
-                className="relative p-2 rounded-full hover:bg-orange-50 hover:text-orange-600 text-stone-900 transition-colors cursor-pointer"
+                className={`relative p-2 rounded-full transition-colors cursor-pointer ${
+                  recentlyAddedItem
+                    ? 'text-orange-600 bg-orange-50'
+                    : 'hover:bg-orange-50 hover:text-orange-600 text-stone-900'
+                }`}
                 title="View Cart"
                 aria-label="View Shopping Cart"
               >
-                <ShoppingBag className="w-5 h-5" />
+                {recentlyAddedItem && (
+                  <span
+                    key={recentlyAddedItem.timestamp}
+                    className="pointer-events-none absolute left-1/2 top-0.5 w-2.5 h-2.5 rounded-full bg-orange-600 shadow-sm shadow-orange-500/60 animate-cart-dot-drop"
+                  />
+                )}
+                <ShoppingBag
+                  key={recentlyAddedItem ? `pop-${recentlyAddedItem.timestamp}` : 'idle'}
+                  className={`w-5 h-5 ${recentlyAddedItem ? 'animate-cart-icon-pop' : ''}`}
+                />
                 {totalItemsCount > 0 && (
                   <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-orange-600 text-white text-[10px] font-bold flex items-center justify-center animate-in zoom-in-50 duration-150 shadow-sm shadow-orange-500/40">
                     {totalItemsCount}

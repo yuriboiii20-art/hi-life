@@ -6,7 +6,15 @@ export class OrderController {
    */
   static async createOrder(req, res) {
     try {
-      const { items, customerDetails, guestSessionId } = req.body;
+      const {
+        items,
+        customerDetails,
+        guestSessionId,
+        idempotencyKey,
+        checkoutMode,
+        upiRef,
+        notes
+      } = req.body || {};
 
       if (!items || !customerDetails) {
         return res.status(400).json({
@@ -15,14 +23,19 @@ export class OrderController {
         });
       }
 
-      const order = OrderService.createValidatedOrder({
+      const { order, isDuplicate } = OrderService.createValidatedOrder({
         items,
         customerDetails,
-        guestSessionId: guestSessionId || req.headers['x-guest-session-id']
+        guestSessionId: guestSessionId || req.headers['x-guest-session-id'],
+        idempotencyKey: idempotencyKey || req.headers['idempotency-key'],
+        checkoutMode,
+        upiRef,
+        notes
       });
 
-      return res.status(201).json({
+      return res.status(isDuplicate ? 200 : 201).json({
         success: true,
+        isDuplicate,
         orderId: order.id,
         accessToken: order.accessToken,
         order: {
@@ -73,7 +86,6 @@ export class OrderController {
         });
       }
 
-      // Omit internal sensitive fields if any
       const sanitizedOrder = { ...result };
       delete sanitizedOrder.accessToken;
 

@@ -21,6 +21,7 @@ import { useCart } from '../context/CartContext';
 export default function ProductResult({ result, onReset, onBuyNow }) {
   const { addToCart } = useCart();
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+  const [justAdded, setJustAdded] = useState(false);
 
   if (!result) return null;
 
@@ -29,13 +30,12 @@ export default function ProductResult({ result, onReset, onBuyNow }) {
     brandId,
     model,
     modelId,
+    size,
     bodyType,
     modelImage,
     year,
     coverType,
-    calculatedPrice,
-    calculatedOriginalPrice,
-    discountPercent
+    calculatedPrice
   } = result;
 
   const primaryCarImage = modelImage || getVehicleModelImage(brandId, modelId, bodyType);
@@ -68,11 +68,16 @@ export default function ProductResult({ result, onReset, onBuyNow }) {
               Verified Fitment
             </span>
             <h3 className="text-xl sm:text-2xl font-black text-stone-950">
-              {brand} {model} ({year})
+              {brand} {model} {year ? `(${year})` : ''}
             </h3>
           </div>
 
           <div className="flex items-center gap-2">
+            {size && (
+              <span className="px-3 py-1 rounded-full bg-orange-100 text-orange-800 text-xs font-bold">
+                Size: {size}
+              </span>
+            )}
             <span className="px-3 py-1 rounded-full bg-stone-100 text-stone-800 text-xs font-semibold">
               {bodyType || 'Custom 3D Fit'}
             </span>
@@ -143,17 +148,16 @@ export default function ProductResult({ result, onReset, onBuyNow }) {
               <div>
                 <div className="flex items-baseline gap-3">
                   <span className="text-2xl sm:text-3xl font-black text-stone-950">
-                    ₹{calculatedPrice}
+                    ₹{calculatedPrice?.toLocaleString('en-IN')}
                   </span>
-                  <span className="text-sm text-stone-400 line-through">
-                    ₹{calculatedOriginalPrice}
-                  </span>
-                  <span className="text-xs font-bold text-orange-800 bg-orange-100 px-2 py-0.5 rounded-md">
-                    Save {discountPercent}%
-                  </span>
+                  {size && (
+                    <span className="text-xs font-bold text-orange-800 bg-orange-100 px-2.5 py-0.5 rounded-md">
+                      Size {size}
+                    </span>
+                  )}
                 </div>
                 <p className="text-[10px] text-stone-500 mt-0.5 font-medium">
-                  Free Pan-India Delivery • Cash on Delivery Available
+                  Official Hi-Life Price List • Free Pan-India Delivery
                 </p>
               </div>
             </div>
@@ -198,17 +202,33 @@ export default function ProductResult({ result, onReset, onBuyNow }) {
                     brandId,
                     model,
                     modelId,
+                    size,
                     bodyType,
                     year,
                     calculatedPrice,
                     modelImage: primaryCarImage,
                     coverType
                   });
+                  setJustAdded(true);
+                  setTimeout(() => setJustAdded(false), 1500);
                 }}
-                className="w-full sm:flex-1 py-2.5 sm:py-3.5 px-4 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-950 font-bold text-xs sm:text-sm text-center border border-orange-200 transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                className={`w-full sm:flex-1 py-2.5 sm:py-3.5 px-4 rounded-xl font-bold text-xs sm:text-sm text-center border transition-all duration-200 cursor-pointer flex items-center justify-center gap-1.5 ${
+                  justAdded
+                    ? 'bg-emerald-600 text-white border-emerald-600 scale-[0.98]'
+                    : 'bg-orange-50 hover:bg-orange-100 text-orange-950 border-orange-200'
+                }`}
               >
-                <ShoppingBag className="w-4 h-4 text-orange-600" />
-                <span>Add to Cart</span>
+                {justAdded ? (
+                  <>
+                    <Check className="w-4 h-4" />
+                    <span>Added to Cart!</span>
+                  </>
+                ) : (
+                  <>
+                    <ShoppingBag className="w-4 h-4 text-orange-600" />
+                    <span>Add to Cart</span>
+                  </>
+                )}
               </button>
 
               <button

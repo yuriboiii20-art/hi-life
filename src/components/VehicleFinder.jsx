@@ -55,23 +55,21 @@ export default function VehicleFinder({
 
     setValidationError('');
 
-    const priceInfo = calculateDynamicPrice(
-      selectedCoverType.basePrice,
-      selectedCoverType.originalPrice,
-      selectedModel?.bodyType
-    );
+    const exactPrice = selectedModel?.price || selectedCoverType.basePrice;
 
     const resultPayload = {
       brand: selectedBrand.name,
       brandId: selectedBrand.id,
       model: selectedModel.name,
       modelId: selectedModel.id,
+      size: selectedModel.size,
       bodyType: selectedModel.bodyType,
+      modelImage: selectedModel.image,
       category: selectedCategory,
       coverType: selectedCoverType,
-      calculatedPrice: priceInfo.price,
-      calculatedOriginalPrice: priceInfo.originalPrice,
-      discountPercent: priceInfo.discountPercent,
+      calculatedPrice: exactPrice,
+      calculatedOriginalPrice: exactPrice,
+      discountPercent: 0,
       timestamp: new Date().toISOString()
     };
 
@@ -141,8 +139,7 @@ export default function VehicleFinder({
                     onChange={handleBrandChange}
                     options={CAR_BRANDS.map((b) => ({
                       value: b.id,
-                      label: b.name,
-                      sublabel: b.country
+                      label: b.name
                     }))}
                     placeholder="Select make"
                     title="Select Brand"

@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Search, RotateCcw } from 'lucide-react';
 import { CATALOG_PRODUCTS } from '../data/catalogProducts';
+import { EXCEL_SIZE_CHART } from '../data/sizePriceList';
 import CustomDropdown from '../components/CustomDropdown';
 
 export default function Products() {
@@ -9,13 +10,18 @@ export default function Products() {
   const initialQuery = searchParams.get('q') || '';
 
   const [selectedBrand, setSelectedBrand] = useState('all');
+  const [selectedSize, setSelectedSize] = useState('all');
   const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [sortBy, setSortBy] = useState('featured');
 
-  // Extract unique brands from catalogue
+  // Extract unique brands and sizes from catalogue
   const uniqueBrands = useMemo(() => {
     const brands = [...new Set(CATALOG_PRODUCTS.map((p) => p.brand))];
     return brands.sort();
+  }, []);
+
+  const uniqueSizes = useMemo(() => {
+    return [...new Set(CATALOG_PRODUCTS.map((p) => p.size).filter(Boolean))];
   }, []);
 
   // Filter & sort products
@@ -24,12 +30,16 @@ export default function Products() {
       if (selectedBrand !== 'all' && prod.brand !== selectedBrand) {
         return false;
       }
+      if (selectedSize !== 'all' && prod.size !== selectedSize) {
+        return false;
+      }
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
         const matchesName = prod.name.toLowerCase().includes(q);
         const matchesBrand = prod.brand.toLowerCase().includes(q);
         const matchesModel = prod.model.toLowerCase().includes(q);
-        if (!matchesName && !matchesBrand && !matchesModel) {
+        const matchesSize = (prod.size || '').toLowerCase().includes(q);
+        if (!matchesName && !matchesBrand && !matchesModel && !matchesSize) {
           return false;
         }
       }
@@ -40,7 +50,7 @@ export default function Products() {
       if (sortBy === 'rating') return b.rating - a.rating;
       return 0;
     });
-  }, [selectedBrand, searchQuery, sortBy]);
+  }, [selectedBrand, selectedSize, searchQuery, sortBy]);
 
   return (
     <div className="bg-white text-stone-900 font-sans select-none min-h-screen py-10 sm:py-16">
@@ -79,22 +89,38 @@ export default function Products() {
               />
             </div>
 
+            {/* Size Filter */}
+            <div className="w-32 sm:w-36">
+              <CustomDropdown
+                value={selectedSize}
+                onChange={(e) => setSelectedSize(e.value || e.target.value)}
+                size="compact"
+                options={[
+                  { value: 'all', label: 'All Sizes' },
+                  ...uniqueSizes.map((s) => ({ value: s, label: `Size ${s}` }))
+                ]}
+                placeholder="Size"
+                title="Filter by Size"
+              />
+            </div>
+
             {/* Quick Search */}
-            <div className="relative w-48 sm:w-72">
+            <div className="relative w-full sm:w-72">
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search vehicle model (e.g. Creta, Thar, Fortuner)..."
+                placeholder="Search vehicle model or size (e.g. Creta, H-6)..."
                 className="w-full bg-stone-50 px-3.5 py-2 text-xs rounded-xl border border-stone-200 text-stone-900 focus:outline-none focus:ring-1 focus:ring-orange-500 focus:border-orange-500 font-medium"
               />
             </div>
 
-            {(selectedBrand !== 'all' || searchQuery) && (
+            {(selectedBrand !== 'all' || selectedSize !== 'all' || searchQuery) && (
               <button
                 type="button"
                 onClick={() => {
                   setSelectedBrand('all');
+                  setSelectedSize('all');
                   setSearchQuery('');
                 }}
                 className="inline-flex items-center gap-1 text-[11px] text-orange-600 hover:text-orange-700 underline ml-1 cursor-pointer font-medium"
@@ -143,7 +169,7 @@ export default function Products() {
               type="button"
               onClick={() => {
                 setSelectedBrand('all');
-                setSelectedSeries('all');
+                setSelectedSize('all');
                 setSearchQuery('');
               }}
               className="mt-3 px-5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold shadow-md shadow-orange-600/30 cursor-pointer"
@@ -168,10 +194,10 @@ export default function Products() {
                     loading="lazy"
                   />
 
-                  {prod.sale && (
+                  {prod.size && (
                     <div className="absolute top-2.5 right-2.5 sm:top-3 sm:right-3">
-                      <span className="px-2.5 py-0.5 rounded-full bg-orange-600 text-white text-[10px] sm:text-xs font-bold uppercase tracking-wider shadow-sm">
-                        Sale
+                      <span className="px-2.5 py-0.5 rounded-full bg-stone-950/90 text-white text-[10px] sm:text-xs font-bold uppercase tracking-wider shadow-sm">
+                        {prod.size}
                       </span>
                     </div>
                   )}
@@ -183,12 +209,12 @@ export default function Products() {
                     {prod.name}
                   </h3>
 
-                  <div className="flex items-baseline gap-2 pt-0.5">
+                  <div className="flex items-baseline justify-between gap-2 pt-0.5">
                     <span className="font-editorial text-base sm:text-lg font-bold text-stone-950">
-                      Rs. {prod.price.toLocaleString('en-IN')}.00
+                      ₹{prod.price.toLocaleString('en-IN')}
                     </span>
-                    <span className="text-xs text-stone-400 line-through">
-                      Rs. {prod.originalPrice.toLocaleString('en-IN')}.00
+                    <span className="text-[11px] font-semibold text-orange-700">
+                      Size {prod.size}
                     </span>
                   </div>
                 </div>
@@ -196,6 +222,44 @@ export default function Products() {
             ))}
           </div>
         )}
+
+        {/* Official Size & Price Chart */}
+        <div className="mt-16 pt-12 border-t border-orange-100">
+          <div className="mb-6">
+            <span className="text-[10px] sm:text-xs font-bold uppercase tracking-[0.25em] text-orange-600 block mb-1">
+              OFFICIAL RATE CARD
+            </span>
+            <h2 className="font-editorial text-2xl sm:text-4xl font-normal text-stone-950 tracking-tight">
+              Car Cover Size &amp; Price List
+            </h2>
+          </div>
+          <div className="overflow-x-auto rounded-2xl border border-stone-200 shadow-xs bg-white">
+            <table className="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr className="bg-orange-50/70 border-b border-orange-100 text-stone-900">
+                  <th className="py-3.5 px-4 font-bold uppercase tracking-wider text-[11px] whitespace-nowrap">Size</th>
+                  <th className="py-3.5 px-4 font-bold uppercase tracking-wider text-[11px]">Vehicle Models</th>
+                  <th className="py-3.5 px-4 font-bold uppercase tracking-wider text-[11px] text-right whitespace-nowrap">Price</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-stone-100">
+                {EXCEL_SIZE_CHART.map((row, idx) => (
+                  <tr key={idx} className="hover:bg-orange-50/30 transition-colors">
+                    <td className="py-3 px-4 font-bold text-orange-700 whitespace-nowrap align-top">
+                      {row.size}
+                    </td>
+                    <td className="py-3 px-4 text-stone-700 leading-relaxed">
+                      {row.models}
+                    </td>
+                    <td className="py-3 px-4 font-black text-stone-950 text-right whitespace-nowrap align-top">
+                      ₹{row.price.toLocaleString('en-IN')}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
 
       </div>
     </div>

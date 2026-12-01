@@ -50,18 +50,22 @@ export default function ContactForm() {
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    if (!formData.name || !formData.phone || !formData.email) {
+    if (!formData.name.trim() || !formData.phone.trim() || !formData.email.trim()) {
       setErrorMessage('Please fill in all mandatory contact fields.');
+      return;
+    }
+
+    const cleanPhone = formData.phone.replace(/\D/g, '');
+    if (cleanPhone.length < 10) {
+      setErrorMessage('Please enter a valid 10-digit mobile number.');
       return;
     }
 
     setIsSubmitting(true);
     setErrorMessage('');
-
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setIsSuccess(true);
-    }, 1000);
+    handleWhatsAppDirect();
+    setIsSubmitting(false);
+    setIsSuccess(true);
   };
 
   const handleWhatsAppDirect = () => {
@@ -257,7 +261,7 @@ export default function ContactForm() {
                     name="phone"
                     value={formData.phone}
                     onChange={handleChange}
-                    placeholder="e.g. 9876543210"
+                    placeholder="e.g. 9739117701"
                     required
                     className="w-full text-xs sm:text-sm font-semibold rounded-2xl px-4 py-3 bg-stone-50 text-stone-900 border border-stone-300 focus:outline-none focus:ring-2 focus:ring-stone-900 font-medium"
                   />
@@ -300,7 +304,6 @@ export default function ContactForm() {
                       options={CAR_BRANDS.map((b) => ({
                         value: b.name,
                         label: b.name,
-                        sublabel: b.country,
                       }))}
                     />
                   </div>
