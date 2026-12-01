@@ -1,65 +1,32 @@
-import React, { useState, useEffect } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-
-const ANNOUNCEMENTS = [
-  "Exclusive prepaid discounts on checkout!",
-  "Free all-India express shipping on all orders!",
-  "Quality Covers • Trusted Protection • 20 Years at JC Road, Bangalore",
-  "Use code HILIFE10 for an extra 10% instant discount!"
-];
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { EXCEL_BRANDS } from '../data/sizePriceList';
 
 export default function AnnouncementBar() {
-  const [currentIndex, setCurrentIndex] = useState(0);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentIndex((prev) => (prev + 1) % ANNOUNCEMENTS.length);
-    }, 4500);
-    return () => clearInterval(timer);
-  }, []);
-
-  const handlePrev = () => {
-    setCurrentIndex((prev) => (prev - 1 + ANNOUNCEMENTS.length) % ANNOUNCEMENTS.length);
-  };
-
-  const handleNext = () => {
-    setCurrentIndex((prev) => (prev + 1) % ANNOUNCEMENTS.length);
-  };
+  const brandItems = EXCEL_BRANDS.filter((b) => b.id !== 'special-utility');
 
   return (
-    <div className="w-full bg-gradient-to-r from-orange-600 via-orange-500 to-amber-600 text-white font-sans select-none relative z-50 shadow-sm">
-      <div className="max-w-7xl mx-auto px-4 py-2 sm:py-2.5 flex items-center justify-between text-xs sm:text-[13px] font-medium tracking-wide">
-        
-        {/* Left Arrow Button */}
-        <button
-          onClick={handlePrev}
-          type="button"
-          aria-label="Previous announcement"
-          className="p-1 hover:opacity-80 transition-opacity cursor-pointer shrink-0"
-        >
-          <ChevronLeft className="w-4 h-4 text-white" />
-        </button>
-
-        {/* Announcement Text (Animated Fade) */}
-        <div className="flex-1 text-center truncate px-2">
-          <span 
-            key={currentIndex} 
-            className="inline-block animate-in fade-in duration-300 font-semibold text-white tracking-wide drop-shadow-sm"
-          >
-            {ANNOUNCEMENTS[currentIndex]}
-          </span>
+    <div className="w-full bg-gradient-to-r from-orange-600 via-orange-500 to-amber-600 text-white font-sans select-none relative z-50 shadow-sm overflow-hidden">
+      <div className="py-2 sm:py-2.5 flex items-center">
+        <div className="animate-marquee-infinite items-center text-xs sm:text-[13px] font-semibold tracking-wide">
+          {[0, 1].map((dup) => (
+            <div key={dup} className="inline-flex items-center shrink-0">
+              {brandItems.map((brand) => (
+                <React.Fragment key={`${dup}-${brand.id}`}>
+                  <Link
+                    to={`/pages/car-brand-page/${brand.id}`}
+                    className="px-3 sm:px-4 hover:text-orange-100 transition-colors whitespace-nowrap"
+                  >
+                    {brand.name}
+                  </Link>
+                  <span className="text-orange-200/70 text-[10px]" aria-hidden="true">
+                    •
+                  </span>
+                </React.Fragment>
+              ))}
+            </div>
+          ))}
         </div>
-
-        {/* Right Arrow Button */}
-        <button
-          onClick={handleNext}
-          type="button"
-          aria-label="Next announcement"
-          className="p-1 hover:opacity-80 transition-opacity cursor-pointer shrink-0"
-        >
-          <ChevronRight className="w-4 h-4 text-white" />
-        </button>
-
       </div>
     </div>
   );

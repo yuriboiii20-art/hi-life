@@ -2,7 +2,6 @@ import React, { useState, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Search, RotateCcw } from 'lucide-react';
 import { CATALOG_PRODUCTS } from '../data/catalogProducts';
-import { EXCEL_SIZE_CHART } from '../data/sizePriceList';
 import CustomDropdown from '../components/CustomDropdown';
 
 export default function Products() {
@@ -13,6 +12,7 @@ export default function Products() {
   const [selectedSize, setSelectedSize] = useState('all');
   const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [sortBy, setSortBy] = useState('featured');
+  const [displayLimit, setDisplayLimit] = useState('12');
 
   // Extract unique brands and sizes from catalogue
   const uniqueBrands = useMemo(() => {
@@ -51,6 +51,11 @@ export default function Products() {
       return 0;
     });
   }, [selectedBrand, selectedSize, searchQuery, sortBy]);
+
+  const visibleProducts = useMemo(() => {
+    if (displayLimit === 'all') return filteredProducts;
+    return filteredProducts.slice(0, Number(displayLimit) || 12);
+  }, [filteredProducts, displayLimit]);
 
   return (
     <div className="bg-white text-stone-900 font-sans select-none min-h-screen py-10 sm:py-16">
@@ -178,8 +183,9 @@ export default function Products() {
             </button>
           </div>
         ) : (
+          <>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-8">
-            {filteredProducts.map((prod) => (
+            {visibleProducts.map((prod) => (
               <Link
                 key={prod.id}
                 to={`/products/${prod.slug}`}
@@ -189,7 +195,7 @@ export default function Products() {
                 <div className="relative aspect-[4/3] rounded-xl overflow-hidden bg-stone-50 border border-stone-200/90 shadow-2xs group-hover:shadow-md transition-shadow">
                   <img
                     src={prod.image}
-                    alt={prod.name}
+                    alt={`${prod.brand} ${prod.model}`}
                     className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
                     loading="lazy"
                   />
@@ -206,7 +212,7 @@ export default function Products() {
                 {/* Product Info */}
                 <div className="pt-3 pb-2 space-y-1">
                   <h3 className="text-xs sm:text-sm font-semibold text-stone-900 group-hover:text-orange-600 transition-colors line-clamp-2">
-                    {prod.name}
+                    {prod.brand} {prod.model}
                   </h3>
 
                   <div className="flex items-baseline justify-between gap-2 pt-0.5">
@@ -221,45 +227,31 @@ export default function Products() {
               </Link>
             ))}
           </div>
-        )}
 
-        {/* Official Size & Price Chart */}
-        <div className="mt-16 pt-12 border-t border-orange-100">
-          <div className="mb-6">
-            <span className="text-[10px] sm:text-xs font-bold uppercase tracking-[0.25em] text-orange-600 block mb-1">
-              OFFICIAL RATE CARD
-            </span>
-            <h2 className="font-editorial text-2xl sm:text-4xl font-normal text-stone-950 tracking-tight">
-              Car Cover Size &amp; Price List
-            </h2>
-          </div>
-          <div className="overflow-x-auto rounded-2xl border border-stone-200 shadow-xs bg-white">
-            <table className="w-full text-left border-collapse text-xs sm:text-sm">
-              <thead>
-                <tr className="bg-orange-50/70 border-b border-orange-100 text-stone-900">
-                  <th className="py-3.5 px-4 font-bold uppercase tracking-wider text-[11px] whitespace-nowrap">Size</th>
-                  <th className="py-3.5 px-4 font-bold uppercase tracking-wider text-[11px]">Vehicle Models</th>
-                  <th className="py-3.5 px-4 font-bold uppercase tracking-wider text-[11px] text-right whitespace-nowrap">Price</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-stone-100">
-                {EXCEL_SIZE_CHART.map((row, idx) => (
-                  <tr key={idx} className="hover:bg-orange-50/30 transition-colors">
-                    <td className="py-3 px-4 font-bold text-orange-700 whitespace-nowrap align-top">
-                      {row.size}
-                    </td>
-                    <td className="py-3 px-4 text-stone-700 leading-relaxed">
-                      {row.models}
-                    </td>
-                    <td className="py-3 px-4 font-black text-stone-950 text-right whitespace-nowrap align-top">
-                      ₹{row.price.toLocaleString('en-IN')}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
+          {filteredProducts.length > 12 && (
+            <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-3 text-xs">
+              <span className="text-stone-500 font-medium">
+                Showing {visibleProducts.length} of {filteredProducts.length} models
+              </span>
+              <div className="w-40">
+                <CustomDropdown
+                  value={displayLimit}
+                  onChange={(e) => setDisplayLimit(e.value || e.target.value)}
+                  size="compact"
+                  options={[
+                    { value: '12', label: 'View: 12' },
+                    { value: '24', label: 'View More (24)' },
+                    { value: '48', label: 'View More (48)' },
+                    { value: '96', label: 'View More (96)' },
+                    { value: 'all', label: `View All (${filteredProducts.length})` }
+                  ]}
+                  title="View More Products"
+                />
+              </div>
+            </div>
+          )}
+          </>
+        )}
 
       </div>
     </div>
